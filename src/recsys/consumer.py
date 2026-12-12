@@ -1,7 +1,11 @@
 """Update user history and recommendations from a shopping event."""
+from __future__ import annotations
 from datetime import datetime, timezone
 
-from .artifacts import ModelBundle
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .artifacts import ModelBundle
 from .events import validate_event
 from .retrieval import retrieve
 from .state_store import UserState

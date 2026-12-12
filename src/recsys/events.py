@@ -1,9 +1,13 @@
 """Simulate and validate shopping events."""
+from __future__ import annotations
 import random
 from datetime import datetime, timedelta, timezone
 from typing import Iterator
 
-from .artifacts import ModelBundle
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .artifacts import ModelBundle
 
 
 def validate_event(event: dict) -> dict:

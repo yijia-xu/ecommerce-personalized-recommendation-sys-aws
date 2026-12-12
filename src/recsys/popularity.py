@@ -1,5 +1,9 @@
 """Smoothed popularity baseline."""
-import pandas as pd
+from __future__ import annotations
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 def fit_popularity(train: pd.DataFrame, min_count: int = 2, smoothing: float = 10.0) -> list[str]:

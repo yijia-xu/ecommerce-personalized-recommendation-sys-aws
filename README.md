@@ -101,3 +101,29 @@ docker run --rm -p 8000:8000 -v "$PWD/work:/app/work" \
 - .doc contains the design, implementation plan and AWS runbook.
 
 Generated files belong in work/ and are excluded from Git. AWS execution requires an account and may incur charges. Follow the runbook for the demonstration and cleanup.
+
+## Lightweight Lambda deployment
+
+Training remains in PyTorch. Export the trained user tower and precomputed item
+vectors to JSON for a standard-library inference runtime. The Lambda ZIP contains
+the stream handler and its project modules. It does not include PyTorch, pandas,
+or NumPy. AWS Lambda supplies boto3.
+
+~~~bash
+python -m recsys.portable_export work/amazon-dense-run/bundle.pt \
+  work/amazon-dense-run/bundle.portable.json
+python -m recsys.portable_verify work/amazon-dense-run/bundle.pt \
+  work/amazon-dense-run/bundle.portable.json \
+  --report work/amazon-dense-run/portable-parity.json
+python -m recsys.package_lambda work/lambda/recsys-lambda.zip
+~~~
+
+Use the ZIP with the Python 3.12 Lambda runtime and handler
+`recsys.aws_stream.handler`. Upload the exported JSON to a versioned S3 object
+and set `RECSYS_BUNDLE_S3_URI` to that object's URI. Set
+`RECSYS_DYNAMODB_TABLE` to the state table name. The JSON and ZIP are separate
+artifacts. The original `bundle.pt` remains available for training and evaluation.
+
+The parity command compares scores and ordered Top 10 results for all training
+users. It exits with a nonzero status when the score error exceeds 1e-5 or any
+Top 10 ordering differs. Floating-point results can vary near score ties.

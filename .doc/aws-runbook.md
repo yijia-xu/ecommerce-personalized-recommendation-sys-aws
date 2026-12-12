@@ -54,3 +54,23 @@ After the demonstration, remove the event mapping, function, stream, table, cont
 Run Glue against a new output prefix for each scheduled batch. A Glue trigger can start the ETL job on a schedule. After successful ETL, run the local training command or scripts/run_batch.sh on a machine with the bounded input files. Publish a new version only after reviewing validation metrics. Keep the previous bundle available for rollback.
 
 For local scheduled runs, invoke the batch script from the repository root with the project Python environment active. Supply a unique output directory and model version for each run. The script takes review and product paths, timestamp unit, validation and test cutoffs, output directory and version in that order.
+
+## Lightweight ZIP alternative
+
+The container-based streaming steps above require ECR. To avoid ECR, use the
+lightweight Lambda ZIP described in the README.
+
+1. Export `bundle.pt` to `bundle.portable.json` with
+   `python -m recsys.portable_export`.
+2. Run `python -m recsys.portable_verify` against the original bundle and review
+   the score error and Top 10 agreement.
+3. Build `work/lambda/recsys-lambda.zip` with
+   `python -m recsys.package_lambda work/lambda/recsys-lambda.zip`.
+4. Store the portable JSON at a new versioned S3 path. Use the ZIP with Python
+   3.12 and the handler `recsys.aws_stream.handler`.
+5. Set `RECSYS_BUNDLE_S3_URI` to the portable JSON URI and
+   `RECSYS_DYNAMODB_TABLE` to the state table name.
+6. Continue with the Kinesis demonstration and check event outcomes and state.
+
+The portable runtime uses Python floating-point arithmetic. Near-tied scores may
+rank differently from PyTorch, so run the parity check for each model version.
