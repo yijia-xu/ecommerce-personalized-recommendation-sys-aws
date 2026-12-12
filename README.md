@@ -6,7 +6,7 @@ A portfolio project connecting batch data preparation and Two Tower training to 
 
 The batch pipeline validates reviews, prepares chronological splits, trains a popularity baseline and a PyTorch Two Tower retrieval model, and exports a versioned bundle. The streaming consumer updates user history and scores the catalog using the bundle. FastAPI reads the latest results.
 
-AWS batch processing uses S3, Glue/PySpark and Athena. AWS streaming uses Kinesis, Lambda and DynamoDB. See .doc/aws-runbook.md for the cloud demonstration.
+AWS batch processing uses S3, Glue/PySpark and Athena. AWS streaming uses Kinesis, Lambda and DynamoDB. See .doc/aws-runbook.md for the cloud demonstration and .doc/cloud-validation.md for observed results and remaining validation.
 
 ## Local quickstart
 

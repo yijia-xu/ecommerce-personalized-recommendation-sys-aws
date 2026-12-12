@@ -121,7 +121,7 @@
 - [ ] Implement PySpark validation, deduplication and quality counts.
 - [x] Verify matching output rows and counts in local Spark.
 - [x] Add Athena queries and document S3 prefixes, catalog setup, Glue arguments and output locations.
-- [ ] Run a bounded AWS sample when access is available and record the result and cleanup.
+- [x] Run a bounded AWS sample and record the result in .doc/cloud-validation.md. Cleanup remains pending.
 
 ## Task 9: Connect AWS streaming
 
@@ -134,7 +134,7 @@
 - [ ] Implement the adapter with conditional transactions and bounded retries.
 - [ ] Implement Kinesis event decoding and failure reporting. Package the matching model bundle for inference.
 - [x] Document stream creation, event source mapping, table setup, replay and failure inspection.
-- [ ] Run a bounded AWS replay when access is available and record latency, failures and cleanup.
+- [x] Run a bounded AWS replay and verify stored results. See .doc/cloud-validation.md for limitations and pending cleanup.
 
 ## Task 10: Deliver reproducible workflows
 
