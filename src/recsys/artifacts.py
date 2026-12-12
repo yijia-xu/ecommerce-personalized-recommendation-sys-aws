@@ -4,7 +4,7 @@ from pathlib import Path
 
 import torch
 
-from .features import FeatureEncoder
+from .encoder import FeatureEncoder
 from .model import ItemTower, UserTower
 
 

@@ -5,7 +5,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 
 RUNTIME_MODULES = (
-    "__init__", "portable", "retrieval", "popularity", "consumer", "events",
+    "__init__", "encoder", "portable", "retrieval", "popularity", "consumer", "events",
     "state_store", "dynamodb_store", "runtime", "aws_stream",
 )
 

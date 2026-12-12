@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-An AWS account with access to S3, Glue, Athena, Kinesis, Lambda, DynamoDB and a container image registry is needed for the cloud demonstration. Use a single region. Choose a small sample and review service costs before starting. Cloud execution has not yet been validated in AWS.
+An AWS account with access to S3, Glue, Athena, Kinesis, Lambda, DynamoDB is needed for the cloud demonstration. Use a single region. Choose a small sample and review service costs before starting. The batch demonstration was validated in us-east-2. Validate streaming in your account before relying on it.
 
 ## Batch processing
 
@@ -29,17 +29,25 @@ mkdir -p work
 
 ## Streaming demonstration
 
-1. Create a Kinesis data stream and a DynamoDB table with a string partition key named pk. The state adapter uses expires as the marker expiration attribute. Configure table expiration for that attribute if desired.
-2. Build the Lambda container image from the repository root using aws/Dockerfile.lambda. Publish it to the account's container registry and create a Lambda function for the matching architecture.
-3. Set RECSYS_BUNDLE_S3_URI to the versioned bundle object and RECSYS_DYNAMODB_TABLE to the table name. Connect the stream to the function and enable partial batch failure reporting. Use a small batch size for the demonstration.
-4. Send synthetic events from the local environment.
+1. Export the trained model and build the Lambda ZIP using the commands in the README.
+2. Upload the portable JSON to a versioned S3 path. Create a DynamoDB table with
+   a string partition key named `pk` and a Python 3.12 Lambda function using
+   `work/lambda/recsys-lambda.zip` and handler `recsys.aws_stream.handler`.
+3. Set `RECSYS_BUNDLE_S3_URI` to the portable JSON URI and
+   `RECSYS_DYNAMODB_TABLE` to the table name.
+4. Create a Kinesis stream, connect it to the function and enable partial batch
+   failure reporting. Use a small batch size for the demonstration.
+5. Send synthetic events from the local environment.
 
 ~~~bash
-python aws/event_producer.py --stream STREAM_NAME --bundle work/run/bundle.pt --seed 42 --count 20
+python aws/event_producer.py --stream STREAM_NAME --bundle work/amazon-dense-run/bundle.pt --seed 42 --count 20
 ~~~
 
-5. Start the API with the same bundle and RECSYS_DYNAMODB_TABLE set. Query a user from the event sample. Check the model version, event outcomes, processing lag and recommendation changes. Replaying the same event IDs within the retention window should not change state.
-6. Record results and any failures. The event producer uses simulated behavior. Its results do not measure real shopping conversion.
+6. Start the API with the same portable JSON and `RECSYS_DYNAMODB_TABLE` set.
+   Query a user from the event sample and check the model version and state.
+   Replaying the same event IDs within the retention window should not change state.
+7. Record results and failures. The event producer simulates behavior and does
+   not measure real shopping conversion.
 
 ## Operations
 
@@ -47,30 +55,13 @@ Use a new immutable bundle path for each model version. Activate the matching bu
 
 The Lambda handler reports failed sequence numbers for retry. Inspect repeated failures and the stream lag before replaying. Local and DynamoDB event markers retain deduplication information for 24 hours by default.
 
-After the demonstration, remove the event mapping, function, stream, table, container image, Glue job and catalog entries, Athena results, and demonstration S3 objects and bucket. Check the account for remaining resources and costs.
+After the demonstration, remove the event mapping, function, stream, table, Glue job and catalog entries, Athena results, and demonstration S3 objects and bucket. Check the account for remaining resources and costs.
 
 ## Scheduling batch runs
 
 Run Glue against a new output prefix for each scheduled batch. A Glue trigger can start the ETL job on a schedule. After successful ETL, run the local training command or scripts/run_batch.sh on a machine with the bounded input files. Publish a new version only after reviewing validation metrics. Keep the previous bundle available for rollback.
 
 For local scheduled runs, invoke the batch script from the repository root with the project Python environment active. Supply a unique output directory and model version for each run. The script takes review and product paths, timestamp unit, validation and test cutoffs, output directory and version in that order.
-
-## Lightweight ZIP alternative
-
-The container-based streaming steps above require ECR. To avoid ECR, use the
-lightweight Lambda ZIP described in the README.
-
-1. Export `bundle.pt` to `bundle.portable.json` with
-   `python -m recsys.portable_export`.
-2. Run `python -m recsys.portable_verify` against the original bundle and review
-   the score error and Top 10 agreement.
-3. Build `work/lambda/recsys-lambda.zip` with
-   `python -m recsys.package_lambda work/lambda/recsys-lambda.zip`.
-4. Store the portable JSON at a new versioned S3 path. Use the ZIP with Python
-   3.12 and the handler `recsys.aws_stream.handler`.
-5. Set `RECSYS_BUNDLE_S3_URI` to the portable JSON URI and
-   `RECSYS_DYNAMODB_TABLE` to the state table name.
-6. Continue with the Kinesis demonstration and check event outcomes and state.
 
 The portable runtime uses Python floating-point arithmetic. Near-tied scores may
 rank differently from PyTorch, so run the parity check for each model version.

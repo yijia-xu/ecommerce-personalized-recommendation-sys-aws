@@ -4,21 +4,7 @@ import json
 from pathlib import Path
 
 
-@dataclass
-class PortableEncoder:
-    users: dict[str, int]
-    items: dict[str, int]
-    categories: dict[str, int]
-    item_categories: dict[str, int]
-    max_history: int
-
-    def encode_user(self, user: str, history: list[str]):
-        history = history[-self.max_history:]
-        padding = self.max_history - len(history)
-        return (self.users.get(user, 1),
-                [0] * padding + [self.items.get(p, 1) for p in history],
-                [0] * padding + [self.item_categories.get(p, 1) for p in history],
-                [False] * padding + [True] * len(history))
+from .encoder import FeatureEncoder
 
 
 def _linear(vector, weights, bias):
@@ -31,7 +17,7 @@ class PortableBundle:
     version: str
     cutoff: str
     dimension: int
-    encoder: PortableEncoder
+    encoder: FeatureEncoder
     user_weights: dict
     item_vectors: list
     catalog: list[str]
@@ -58,7 +44,7 @@ def load_portable(path: str | Path) -> PortableBundle:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if data.pop("format_version", None) != 1:
         raise ValueError("Unsupported portable bundle format")
-    data["encoder"] = PortableEncoder(**data["encoder"])
+    data["encoder"] = FeatureEncoder(**data["encoder"])
     bundle = PortableBundle(**data)
     if (bundle.dimension < 1 or bundle.encoder.max_history < 1
             or len(bundle.catalog) != len(bundle.item_vectors)

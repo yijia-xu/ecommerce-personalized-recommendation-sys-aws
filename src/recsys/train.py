@@ -6,7 +6,8 @@ import pandas as pd
 import torch
 
 from .artifacts import ModelBundle
-from .features import FeatureEncoder, build_examples
+from .encoder import FeatureEncoder
+from .features import build_examples
 from .model import ItemTower, UserTower, retrieval_loss
 from .popularity import fit_popularity
 

@@ -1,6 +1,7 @@
 import pandas as pd
 
-from recsys.features import split_by_time, build_examples, FeatureEncoder
+from recsys.encoder import FeatureEncoder
+from recsys.features import split_by_time, build_examples
 from recsys.metadata import load_products
 
 
