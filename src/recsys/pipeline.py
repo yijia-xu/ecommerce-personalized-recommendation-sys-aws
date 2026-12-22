@@ -16,7 +16,8 @@ from .train import TrainConfig, train_model
 
 
 def positive_targets(frame: pd.DataFrame) -> dict[str, set[str]]:
-    return frame[frame.rating >= 4].groupby("user_id").parent_asin.agg(set).to_dict()
+    return {user: set(group.parent_asin)
+            for user, group in frame[frame.rating >= 4].groupby("user_id")}
 
 
 def run_pipeline(reviews_path, products_path, timestamp_unit, validation_start, test_start,

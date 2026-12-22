@@ -37,7 +37,7 @@ def clean_reviews(path: str | Path, timestamp_unit: str) -> tuple[pd.DataFrame, 
         seen.add(row)
         rows.append(row)
     frame = pd.DataFrame(rows, columns=COLUMNS)
-    frame = frame.astype({"user_id": "object", "parent_asin": "object", "rating": "float64"})
+    frame = frame.astype({"user_id": "string", "parent_asin": "string", "rating": "float64"})
     frame["timestamp"] = pd.to_datetime(frame["timestamp"], utc=True).astype("datetime64[ns, UTC]")
     report["output_rows"] = len(frame)
     return frame, report
